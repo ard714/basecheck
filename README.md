@@ -2,7 +2,16 @@
 
 **Auditable borrowing-base certificates for private credit.** Upload a receivables tape and a credit agreement; basecheck produces a borrowing-base certificate in which every number traces to the exact clause of the agreement (page + verbatim quote) and to the exact tape rows it excluded. An LLM reads the agreement and the messy spreadsheet headers. A deterministic engine does all the arithmetic. Every citation is checked against the PDF before a rule is allowed to move a dollar.
 
-![tests](https://img.shields.io/badge/tests-125%20passing-brightgreen) ![python](https://img.shields.io/badge/python-3.11-blue)
+[![tests](https://github.com/ard714/basecheck/actions/workflows/tests.yml/badge.svg)](https://github.com/ard714/basecheck/actions/workflows/tests.yml) ![python](https://img.shields.io/badge/python-3.11-blue)
+
+![Certificate for the Cobalt demo deal: KPI tiles, a borrowing-base deficiency banner, and a waterfall from gross pool to availability](docs/certificate.png)
+
+<details>
+<summary>Rules tab: every extracted rule with its verified citation, and the matched quote highlighted on the PDF page</summary>
+
+![Rules tab with nine verified rules and the cited clause highlighted on page 1 of the agreement](docs/rules.png)
+
+</details>
 
 ## Architecture
 
