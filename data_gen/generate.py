@@ -269,7 +269,10 @@ def _freeze_xlsx(path: Path) -> None:
         for name, data in items:
             if name == "docProps/core.xml":
                 data = re.sub(rb"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", b"2026-11-30T00:00:00Z", data)
-            z.writestr(zipfile.ZipInfo(name, date_time=(2026, 11, 30, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
+            info = zipfile.ZipInfo(name, date_time=(2026, 11, 30, 0, 0, 0))
+            info.create_system = 0  # zipfile records the host OS; pin it so Windows and Linux agree
+            info.external_attr = 0
+            z.writestr(info, data, zipfile.ZIP_DEFLATED)
 
 
 def messy_c(df: pd.DataFrame, path: Path) -> dict[str, str]:
@@ -396,7 +399,7 @@ def build_deal(d: DealSpec) -> dict:
     check_citations(out / "agreement.pdf", d.rules, len(d.pages))
 
     ruleset = RuleSet.model_validate({"deal_name": d.deal_name, "rules": d.rules})
-    (out / "rules.json").write_text(ruleset.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    (out / "rules.json").write_text(ruleset.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
 
     result = compute(tape, ruleset, AS_OF, Decimal(d.outstanding_loans))
     cert = result.certificate
@@ -413,7 +416,7 @@ def build_deal(d: DealSpec) -> dict:
         "ineligibles_by_rule": {li.rule_id: str(li.amount) for li in cert.ineligibles},
         "concentration_by_rule": {li.rule_id: str(li.amount) for li in cert.concentration_excess},
     }
-    (out / "ground_truth.json").write_text(json.dumps(gt, indent=2, default=_json_default) + "\n", encoding="utf-8")
+    (out / "ground_truth.json").write_text(json.dumps(gt, indent=2, default=_json_default) + "\n", encoding="utf-8", newline="\n")
     return gt
 
 
