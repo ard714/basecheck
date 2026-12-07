@@ -1,0 +1,4 @@
+# Keep generated deal data byte-exact (fingerprints and determinism tests depend on it).
+*.pdf binary
+*.xlsx binary
+data_gen/deals/** -text

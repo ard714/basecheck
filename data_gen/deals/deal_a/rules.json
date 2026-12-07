@@ -1,0 +1,133 @@
+{
+  "deal_name": "Meridian Receivables Funding",
+  "rules": [
+    {
+      "id": "elig_defaulted",
+      "description": "Defaulted Receivables (DPD above threshold) are ineligible",
+      "source": {
+        "page": 1,
+        "section": "Section 1.01 \"Defaulted Receivable\"; Section 5.01(a)",
+        "quote": "remains unpaid for more than ninety (90) days past the original due date"
+      },
+      "type": "exclude_if",
+      "field": "days_past_due",
+      "op": ">",
+      "value": 90
+    },
+    {
+      "id": "elig_affiliate",
+      "description": "Affiliate obligors are ineligible",
+      "source": {
+        "page": 4,
+        "section": "Section 5.01(b)",
+        "quote": "the Obligor thereof is not an Affiliate of the Borrower or the Originator"
+      },
+      "type": "exclude_if",
+      "field": "is_affiliate",
+      "op": "==",
+      "value": true
+    },
+    {
+      "id": "elig_country",
+      "description": "Obligor must be domiciled in an eligible jurisdiction",
+      "source": {
+        "page": 4,
+        "section": "Section 5.01(c)",
+        "quote": "has its chief executive office in, the United States or Canada"
+      },
+      "type": "exclude_if",
+      "field": "obligor_country",
+      "op": "not_in",
+      "value": [
+        "US",
+        "CA"
+      ]
+    },
+    {
+      "id": "elig_government",
+      "description": "Governmental Authority obligors are ineligible",
+      "source": {
+        "page": 4,
+        "section": "Section 5.01(e)",
+        "quote": "the Obligor thereof is not a Governmental Authority"
+      },
+      "type": "exclude_if",
+      "field": "is_government",
+      "op": "==",
+      "value": true
+    },
+    {
+      "id": "elig_max_balance",
+      "description": "Receivables above the maximum balance are ineligible",
+      "source": {
+        "page": 4,
+        "section": "Section 5.01(h)",
+        "quote": "the Outstanding Balance thereof does not exceed two hundred fifty thousand Dollars ($250,000)"
+      },
+      "type": "exclude_if",
+      "field": "balance",
+      "op": ">",
+      "value": 250000.0
+    },
+    {
+      "id": "cross_age",
+      "description": "Cross-aging: obligor's entire balance ineligible above the defaulted share threshold",
+      "source": {
+        "page": 4,
+        "section": "Section 5.01(d)",
+        "quote": "more than fifty percent (50%) of the aggregate Outstanding Balance of all Receivables owing by such Obligor are Defaulted Receivables"
+      },
+      "type": "cross_age",
+      "group_by": "obligor_id",
+      "dpd_gt": 90,
+      "threshold_pct": "0.50"
+    },
+    {
+      "id": "conc_obligor",
+      "description": "Single-obligor concentration limit",
+      "source": {
+        "page": 5,
+        "section": "Section 5.02",
+        "quote": "owing by such Obligor exceeds ten percent (10%) of the aggregate Outstanding Balance"
+      },
+      "type": "concentration_cap",
+      "group_by": "obligor_id",
+      "max_pct": "0.10",
+      "basis": "eligible_balance"
+    },
+    {
+      "id": "advance_rate",
+      "description": "Advance Rate",
+      "source": {
+        "page": 2,
+        "section": "Section 2.02",
+        "quote": "The \"Advance Rate\" shall be eighty-five percent (85%)"
+      },
+      "type": "advance_rate",
+      "value": "0.85"
+    },
+    {
+      "id": "reserve_dilution",
+      "description": "Dilution Reserve",
+      "source": {
+        "page": 2,
+        "section": "Section 2.04",
+        "quote": "a fixed amount equal to five hundred thousand Dollars ($500,000)"
+      },
+      "type": "reserve",
+      "amount": "500000",
+      "pct": null
+    },
+    {
+      "id": "facility_limit",
+      "description": "Facility Limit",
+      "source": {
+        "page": 2,
+        "section": "Section 2.01",
+        "quote": "not to exceed twenty-five million Dollars ($25,000,000) (the \"Facility Limit\")"
+      },
+      "type": "facility_limit",
+      "amount": "25000000"
+    }
+  ]
+}

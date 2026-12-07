@@ -1,0 +1,28 @@
+[project]
+name = "basecheck"
+version = "0.1.0"
+description = "Auditable borrowing-base engine for private credit"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "pandas>=2.2",
+    "pydantic>=2.7",
+    "pdfplumber>=0.11",
+    "rapidfuzz>=3.9",
+    "streamlit>=1.38",
+    "reportlab>=4.2",
+    "openpyxl>=3.1",
+    "anthropic>=0.40",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["basecheck"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

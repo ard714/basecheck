@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+eval/runs/
+eval/results_replay.md
+.streamlit/secrets.toml
+*.egg-info/

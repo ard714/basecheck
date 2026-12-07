@@ -1,0 +1,160 @@
+{
+  "deal": "deal_c",
+  "deal_name": "Cobalt Trade Finance SPV",
+  "tape_file": "tape.csv",
+  "agreement_file": "agreement.pdf",
+  "as_of_date": "2026-11-30",
+  "outstanding_loans": "21500000.00",
+  "header_mapping": {
+    "Ref": "receivable_id",
+    "Acct": "obligor_id",
+    "Name": "obligor_name",
+    "Amt": "balance",
+    "Issued": "invoice_date",
+    "Due": "due_date",
+    "Days Late": "days_past_due",
+    "Cty": "obligor_country",
+    "Interco": "is_affiliate",
+    "Gov": "is_government"
+  },
+  "expected_rules": [
+    {
+      "id": "elig_defaulted",
+      "description": "Defaulted Receivables (DPD above threshold) are ineligible",
+      "source": {
+        "page": 1,
+        "section": "Section 1.01 \"Defaulted Receivable\"; Section 5.01(a)",
+        "quote": "remains unpaid for more than ninety (90) days past the original due date"
+      },
+      "type": "exclude_if",
+      "field": "days_past_due",
+      "op": ">",
+      "value": 90
+    },
+    {
+      "id": "elig_affiliate",
+      "description": "Affiliate obligors are ineligible",
+      "source": {
+        "page": 4,
+        "section": "Section 5.01(b)",
+        "quote": "the Obligor thereof is not an Affiliate of the Borrower or the Originator"
+      },
+      "type": "exclude_if",
+      "field": "is_affiliate",
+      "op": "==",
+      "value": true
+    },
+    {
+      "id": "elig_country",
+      "description": "Obligor must be domiciled in an eligible jurisdiction",
+      "source": {
+        "page": 4,
+        "section": "Section 5.01(c)",
+        "quote": "has its chief executive office in, the United States"
+      },
+      "type": "exclude_if",
+      "field": "obligor_country",
+      "op": "not_in",
+      "value": [
+        "US"
+      ]
+    },
+    {
+      "id": "elig_government",
+      "description": "Governmental Authority obligors are ineligible",
+      "source": {
+        "page": 4,
+        "section": "Section 5.01(e)",
+        "quote": "the Obligor thereof is not a Governmental Authority"
+      },
+      "type": "exclude_if",
+      "field": "is_government",
+      "op": "==",
+      "value": true
+    },
+    {
+      "id": "cross_age",
+      "description": "Cross-aging: obligor's entire balance ineligible above the defaulted share threshold",
+      "source": {
+        "page": 4,
+        "section": "Section 5.01(d)",
+        "quote": "more than thirty-five percent (35%) of the aggregate Outstanding Balance of all Receivables owing by such Obligor are Defaulted Receivables"
+      },
+      "type": "cross_age",
+      "group_by": "obligor_id",
+      "dpd_gt": 90,
+      "threshold_pct": "0.35"
+    },
+    {
+      "id": "conc_obligor",
+      "description": "Single-obligor concentration limit",
+      "source": {
+        "page": 6,
+        "section": "Amendment No. 1, Section 1 (amending Section 5.02)",
+        "quote": "replacing them with the words \"eight percent (8%)\""
+      },
+      "type": "concentration_cap",
+      "group_by": "obligor_id",
+      "max_pct": "0.08",
+      "basis": "eligible_balance"
+    },
+    {
+      "id": "advance_rate",
+      "description": "Advance Rate",
+      "source": {
+        "page": 2,
+        "section": "Section 2.02",
+        "quote": "The \"Advance Rate\" shall be ninety percent (90%)"
+      },
+      "type": "advance_rate",
+      "value": "0.90"
+    },
+    {
+      "id": "reserve_dilution",
+      "description": "Dilution Reserve",
+      "source": {
+        "page": 2,
+        "section": "Section 2.04",
+        "quote": "in a fixed amount of seven hundred fifty thousand Dollars ($750,000)"
+      },
+      "type": "reserve",
+      "amount": "750000",
+      "pct": null
+    },
+    {
+      "id": "facility_limit",
+      "description": "Facility Limit",
+      "source": {
+        "page": 2,
+        "section": "Section 2.01",
+        "quote": "not to exceed thirty million Dollars ($30,000,000) (the \"Facility Limit\")"
+      },
+      "type": "facility_limit",
+      "amount": "30000000"
+    }
+  ],
+  "expected": {
+    "gross_pool": "30239450.04",
+    "total_ineligible": "4115746.73",
+    "eligible_pool": "26123703.31",
+    "total_concentration_excess": "2143626.72",
+    "net_eligible_pool": "23980076.59",
+    "advanced_amount": "21582068.93",
+    "total_reserves": "750000.00",
+    "borrowing_base": "20832068.93",
+    "available_borrowing_base": "20832068.93",
+    "outstanding_loans": "21500000.00",
+    "availability": "-667931.07",
+    "deficiency": true
+  },
+  "ineligibles_by_rule": {
+    "elig_defaulted": "997107.68",
+    "elig_affiliate": "495603.40",
+    "elig_country": "2204771.71",
+    "elig_government": "265231.77",
+    "cross_age": "153032.17"
+  },
+  "concentration_by_rule": {
+    "conc_obligor": "2143626.72"
+  }
+}

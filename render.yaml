@@ -1,0 +1,15 @@
+# Render Blueprint: one free web service running the Streamlit app.
+# No API key is needed: demo deals run in cached mode from their rules.json.
+# To enable live extraction, add GROQ_API_KEY or ANTHROPIC_API_KEY in the
+# Render dashboard (never commit it).
+services:
+  - type: web
+    name: basecheck
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
